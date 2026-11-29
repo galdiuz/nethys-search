@@ -24,6 +24,7 @@ type alias Model =
     { alwaysShowFilters : Bool
     , autofocus : Bool
     , autoQueryType : Bool
+    , beaconUrl : String
     , bodySize : Size
     , dataUrl : String
     , documentIndex : Dict String String
@@ -176,6 +177,7 @@ emptySearchModel { defaultQuery, fixedQueryString, removeFilters } =
 type alias SearchResult =
     { documentIds : List String
     , searchAfter : Encode.Value
+    , took : Maybe Int
     , total : Int
     , groupAggs : Maybe GroupAggregations
     , index : Maybe String
@@ -407,6 +409,7 @@ type alias GroupBucket =
 
 type alias Flags =
     { autofocus : Bool
+    , beaconUrl : String
     , browserDateFormat : String
     , currentUrl : String
     , dataUrl : String
@@ -432,6 +435,7 @@ type alias Flags =
 defaultFlags : Flags
 defaultFlags =
     { autofocus = False
+    , beaconUrl = ""
     , browserDateFormat = "yyyy-MM-dd"
     , currentUrl = "/"
     , dataUrl = ""
@@ -3694,6 +3698,7 @@ flagsDecoder =
     Field.require "dataUrl" Decode.string <| \dataUrl ->
     Field.require "elasticUrl" Decode.string <| \elasticUrl ->
     Field.attempt "autofocus" Decode.bool <| \autofocus ->
+    Field.attempt "beaconUrl" Decode.string <| \beaconUrl ->
     Field.attempt "browserDateFormat" Decode.string <| \browserDateFormat ->
     Field.attempt "resultBaseUrl" Decode.string <| \resultBaseUrl ->
     Field.attempt "defaultQuery" Decode.string <| \defaultQuery ->
@@ -3712,6 +3717,7 @@ flagsDecoder =
     Field.attempt "windowWidth" Decode.int <| \windowWidth ->
     Decode.succeed
         { autofocus = Maybe.withDefault defaultFlags.autofocus autofocus
+        , beaconUrl = Maybe.withDefault defaultFlags.beaconUrl beaconUrl
         , browserDateFormat = Maybe.withDefault defaultFlags.browserDateFormat browserDateFormat
         , currentUrl = currentUrl
         , dataUrl = dataUrl
@@ -3755,6 +3761,7 @@ searchResultDecoder =
     Field.requireAt [ "hits", "hits" ] (Decode.list (Decode.field "_id" Decode.string)) <| \documentIds ->
     Field.requireAt [ "hits", "hits" ] (Decode.list (Decode.field "sort" Decode.value)) <| \sorts ->
     Field.requireAt [ "hits", "total", "value" ] Decode.int <| \total ->
+    Field.attempt "took" Decode.int <| \took ->
     Field.attempt "aggregations" groupAggregationsDecoder <| \groupAggs ->
     Field.attemptAt [ "hits", "hits" ] (Decode.list (Decode.field "_index" Decode.string)) <| \indices ->
     Decode.succeed
@@ -3763,6 +3770,7 @@ searchResultDecoder =
             sorts
                 |> List.Extra.last
                 |> Maybe.withDefault Encode.null
+        , took = took
         , total = total
         , groupAggs = groupAggs
         , index = Maybe.andThen List.head indices

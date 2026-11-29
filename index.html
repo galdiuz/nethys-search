@@ -16,10 +16,16 @@
     <script>
         let container = document.createElement('div');
         document.body.appendChild(container);
+        //const beaconUrl = "https://elasticsearch.aonprd.com/beacon";
+        //const beaconUrl = "";
+        const beaconUrl = "http://localhost:8004/beacon";
+        const beaconSession = Math.random().toString(36).slice(2, 10);
+        let beaconSeq = 0;
         let app = Elm.NethysSearch.init({
             node: container,
             flags: {
                 autofocus: true,
+                beaconUrl: beaconUrl,
                 browserDateFormat: (new Date(2020,9,30).toLocaleDateString(navigator.language)).replace('2020', 'yyyy').replace('10', 'MM').replace('30', 'dd'),
                 currentUrl: location.href,
                 dataUrl: "/json-data",
@@ -31,6 +37,19 @@
                 windowWidth: window.innerWidth,
                 windowHeight: window.innerHeight,
             }
+        });
+
+        app.ports.beacon_send.subscribe(data => {
+            navigator.sendBeacon(
+                beaconUrl,
+                JSON.stringify({
+                    ...data,
+                    seq: beaconSeq++,
+                    sid: beaconSession,
+                    src: "app",
+                    v: 1,
+                })
+            );
         });
 
         app.ports.document_focusElement.subscribe(id => {

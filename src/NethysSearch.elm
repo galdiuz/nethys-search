@@ -34,6 +34,7 @@ import Url.Parser
 import Url.Parser.Query
 
 
+port beacon_send : Encode.Value -> Cmd msg
 port document_focusElement : String -> Cmd msg
 port document_linkEntered : (Decode.Value -> msg) -> Sub msg
 port document_linkLeft : (String -> msg) -> Sub msg
@@ -73,6 +74,7 @@ init flagsValue =
     ( { alwaysShowFilters = False
       , autofocus = flags.autofocus
       , autoQueryType = False
+      , beaconUrl = flags.beaconUrl
       , bodySize = { width = 0, height = 0 }
       , dataUrl = flags.dataUrl
       , documentIndex = Dict.empty
@@ -932,7 +934,11 @@ update msg model =
                     }
                 )
                 model
-            , Cmd.none
+            , if clearResults then
+                sendSearchBeacon model result
+
+              else
+                Cmd.none
             )
                 |> updateIndex (Result.toMaybe result |> Maybe.andThen .index)
                 |> parseAndFetchDocuments
@@ -3184,14 +3190,80 @@ updateUrlWithSearchParams ({ searchModel, url } as model) =
         | query =
             getSearchModelQueryParams model searchModel
                 |> List.append (Dict.toList model.fixedParams)
-                |> List.map (Tuple.mapSecond (List.map Url.percentEncode))
-                |> List.map (Tuple.mapSecond (String.join "+"))
-                |> List.map (\(key, val) -> key ++ "=" ++ val)
-                |> String.join "&"
+                |> paramsToQueryString
                 |> String.Extra.nonEmpty
     }
         |> Url.toString
         |> navigation_pushUrl
+
+
+paramsToQueryString : List ( String, List String ) -> String
+paramsToQueryString params =
+    params
+        |> List.map (Tuple.mapSecond (List.map Url.percentEncode))
+        |> List.map (Tuple.mapSecond (String.join "+"))
+        |> List.map (\( key, val ) -> key ++ "=" ++ val)
+        |> String.join "&"
+
+
+sendSearchBeacon : Model -> Result Http.Error SearchResult -> Cmd Msg
+sendSearchBeacon model result =
+    if model.beaconUrl == "" then
+        Cmd.none
+
+    else
+        [ Just ( "eqs", Encode.string (searchBeaconQueryType model) )
+
+        , result
+            |> Result.Extra.error
+            |> Maybe.map (\err -> ( "error", Encode.string (Data.httpErrorToString err) ))
+
+        , model.searchModel.fixedQueryString
+            |> String.Extra.nonEmpty
+            |> Maybe.map (\fixed -> ( "fixed", Encode.string fixed ))
+
+        , result
+            |> Result.toMaybe
+            |> Maybe.map (\searchResult -> ( "hits", Encode.int searchResult.total ))
+
+        , model.pageId
+            |> String.Extra.nonEmpty
+            |> Maybe.map (\pageId -> ( "pageId", Encode.string pageId ))
+
+        , getSearchModelQueryParams model model.searchModel
+            |> paramsToQueryString
+            |> String.Extra.nonEmpty
+            |> Maybe.map (\params -> ( "params", Encode.string params ))
+
+        , model.searchModel.query
+            |> String.Extra.nonEmpty
+            |> Maybe.map (\query -> ( "q", Encode.string query ))
+
+        , result
+            |> Result.toMaybe
+            |> Maybe.andThen .took
+            |> Maybe.map (\took -> ( "took", Encode.int took ))
+        ]
+            |> Data.encodeObjectMaybe
+            |> beacon_send
+
+
+searchBeaconQueryType : Model -> String
+searchBeaconQueryType model =
+    if model.autoQueryType then
+        if Data.queryCouldBeComplex model.searchModel.query then
+            "auto"
+
+        else
+            "off"
+
+    else
+        case model.searchModel.queryType of
+            Standard ->
+                "off"
+
+            ElasticsearchQueryString ->
+                "manual"
 
 
 getSearchModelQueryParams : Model -> SearchModel -> List ( String, List String )
