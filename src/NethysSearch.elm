@@ -4617,4 +4617,4 @@ buildTraitsAggregationBody =
 
 whatsNewVersion : Int
 whatsNewVersion =
-    6
+    7

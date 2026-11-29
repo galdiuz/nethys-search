@@ -2276,8 +2276,19 @@ viewWhatsNew model _ =
         , HA.class "gap-small"
         , HA.class "header-margins"
         , HA.class "no-ul-margin"
+        , HA.class "whats-new"
         ]
         ("""
+        <details summary="2026-11-29" open="true">
+
+        ### Grouped display folding
+
+        Sections in grouped display can now be folded.
+
+        </details>
+
+        <details summary="2026-05-23">
+
         ### Spoiler masking
 
         Spoiler masking options have been moved to their own "Spoilers" options box. We've added a
@@ -2287,14 +2298,17 @@ viewWhatsNew model _ =
 
         As a result the previous "Sources / Spoilers" is now only "Sources".
 
-        ### Previous updates
+        </details>
 
         <details summary="2025-09-02">
+
         ### Field changes
         - `vehicle_type` - new
+
         </details>
 
         <details summary="2025-07-31">
+
         ### Field changes
 
         <details summary="Show details">
@@ -2309,6 +2323,7 @@ viewWhatsNew model _ =
         </details>
 
         <details summary="2024-07-21">
+
         ### Filter menu
 
         A new way to apply filters and sorting has been added. Use the button to the left of the
@@ -2326,9 +2341,11 @@ viewWhatsNew model _ =
 
         A filter has been added to the _Items_ filter menu to only show the parent item for items
         with multiple children variants (e.g. runes).
+
         </details>
 
         <details summary="2024-05-27">
+
         ### Filter button changes &amp; new filters
 
         Filter buttons have been reorganized in an effort to reduce the number of buttons.
@@ -6148,34 +6165,33 @@ viewSearchResultsGrouped model searchModel remaining =
                           else
                             Html.text ""
                 in
-                Html.div
-                    [ HA.class "column"
-                    , HA.class "gap-small"
-                    , HAE.attributeIf (List.length documents1 == 0) (groupedDisplayAttribute model)
-                    ]
-                    [ Html.h1
-                        [ HA.class "title" ]
-                        [ Html.div
-                            []
-                            [ viewGroupedTitle model.starfinder searchModel.groupField1 key1
-                            ]
-                        , Html.div
-                            [ HA.class "row"
-                            , HA.class "gap-small"
-                            , HA.class "align-center"
-                            , HA.class "nowrap"
-                            ]
-                            [ loadButton
-                            , Html.div
+                viewGroupDetails
+                    [ HAE.attributeIf (List.length documents1 == 0) (groupedDisplayAttribute model) ]
+                    (Just
+                        (Html.h1
+                            [ HA.class "title" ]
+                            [ Html.div
                                 []
-                                [ Html.text (String.fromInt loaded)
-                                , Html.text "/"
-                                , Html.text (String.fromInt total)
+                                [ viewGroupedTitle model.starfinder searchModel.groupField1 key1
+                                ]
+                            , Html.div
+                                [ HA.class "row"
+                                , HA.class "gap-small"
+                                , HA.class "align-center"
+                                , HA.class "nowrap"
+                                ]
+                                [ loadButton
+                                , Html.div
+                                    []
+                                    [ Html.text (String.fromInt loaded)
+                                    , Html.text "/"
+                                    , Html.text (String.fromInt total)
+                                    ]
                                 ]
                             ]
-                        ]
-
-                    , case searchModel.groupField2 of
+                        )
+                    )
+                    [ case searchModel.groupField2 of
                         Just field2 ->
                             viewSearchResultsGroupedLevel2 model searchModel key1 field2 documents1
 
@@ -6271,37 +6287,37 @@ viewSearchResultsGroupedLevel2 model searchModel key1 field2 documents1 =
                         else
                             Html.text ""
                 in
-                Html.div
-                    [ HA.class "column"
-                    , HA.class "gap-small"
-                    , HAE.attributeIf (List.length documents2 == 0) (groupedDisplayAttribute model)
-                    ]
-                    [ if List.length groupedDocuments == 1 && key2 == "" then
-                        Html.text ""
+                viewGroupDetails
+                    [ HAE.attributeIf (List.length documents2 == 0) (groupedDisplayAttribute model) ]
+                    (if List.length groupedDocuments == 1 && key2 == "" then
+                        Nothing
 
-                      else
-                        Html.h2
-                            [ HA.class "title" ]
-                            [ Html.div
-                                []
-                                [ viewGroupedTitle model.starfinder field2 key2
-                                ]
-                            , Html.div
-                                [ HA.class "row"
-                                , HA.class "gap-small"
-                                , HA.class "align-center"
-                                , HA.class "nowrap"
-                                ]
-                                [ loadButton
-                                , Html.div
+                     else
+                        Just
+                            (Html.h2
+                                [ HA.class "title" ]
+                                [ Html.div
                                     []
-                                    [ Html.text (String.fromInt loaded)
-                                    , Html.text "/"
-                                    , Html.text (String.fromInt total)
+                                    [ viewGroupedTitle model.starfinder field2 key2
+                                    ]
+                                , Html.div
+                                    [ HA.class "row"
+                                    , HA.class "gap-small"
+                                    , HA.class "align-center"
+                                    , HA.class "nowrap"
+                                    ]
+                                    [ loadButton
+                                    , Html.div
+                                        []
+                                        [ Html.text (String.fromInt loaded)
+                                        , Html.text "/"
+                                        , Html.text (String.fromInt total)
+                                        ]
                                     ]
                                 ]
-                            ]
-                    , case searchModel.groupField3 of
+                            )
+                    )
+                    [ case searchModel.groupField3 of
                         Just field3 ->
                             viewSearchResultsGroupedLevel3 model searchModel key1 key2 field3 documents2
 
@@ -6383,42 +6399,65 @@ viewSearchResultsGroupedLevel3 model searchModel key1 key2 field3 documents2 =
                         else
                             Html.text ""
                 in
-                Html.div
-                    [ HA.class "column"
-                    , HA.class "gap-small"
-                    , HAE.attributeIf (List.length documents3 == 0) (groupedDisplayAttribute model)
-                    ]
-                    [ if List.length groupedDocuments == 1 && key3 == "" then
-                        Html.text ""
+                viewGroupDetails
+                    [ HAE.attributeIf (List.length documents3 == 0) (groupedDisplayAttribute model) ]
+                    (if List.length groupedDocuments == 1 && key3 == "" then
+                        Nothing
 
-                      else
-                        Html.h3
-                            [ HA.class "title"
-                            ]
-                            [ Html.div
-                                []
-                                [ viewGroupedTitle model.starfinder field3 key3
+                     else
+                        Just
+                            (Html.h3
+                                [ HA.class "title"
                                 ]
-                            , Html.div
-                                [ HA.class "row"
-                                , HA.class "gap-small"
-                                , HA.class "align-center"
-                                , HA.class "nowrap"
-                                ]
-                                [ loadButton
-                                , Html.div
+                                [ Html.div
                                     []
-                                    [ Html.text (String.fromInt loaded)
-                                    , Html.text "/"
-                                    , Html.text (String.fromInt total)
+                                    [ viewGroupedTitle model.starfinder field3 key3
+                                    ]
+                                , Html.div
+                                    [ HA.class "row"
+                                    , HA.class "gap-small"
+                                    , HA.class "align-center"
+                                    , HA.class "nowrap"
+                                    ]
+                                    [ loadButton
+                                    , Html.div
+                                        []
+                                        [ Html.text (String.fromInt loaded)
+                                        , Html.text "/"
+                                        , Html.text (String.fromInt total)
+                                        ]
                                     ]
                                 ]
-                            ]
-                    , viewSearchResultsGroupedLinkList model searchModel documents3 (total - loaded) loadButton
+                            )
+                    )
+                    [ viewSearchResultsGroupedLinkList model searchModel documents3 (total - loaded) loadButton
                     ]
             )
             groupedDocuments
         )
+
+
+viewGroupDetails : List (Html.Attribute msg) -> Maybe (Html msg) -> List (Html msg) -> Html msg
+viewGroupDetails attributes maybeTitle children =
+    case maybeTitle of
+        Just title ->
+            Html.details
+                (HA.attribute "open" "" :: attributes)
+                [ Html.summary
+                    [ HA.class "group-summary" ]
+                    [ title ]
+                , Html.div
+                    [ HA.class "column"
+                    , HA.class "gap-small"
+                    , HA.style "margin-top" "var(--gap-small)"
+                    ]
+                    children
+                ]
+
+        Nothing ->
+            Html.div
+                (HA.class "column" :: HA.class "gap-small" :: attributes)
+                children
 
 
 viewLoadGroupButton : Model -> SearchModel -> List ( String, String ) -> Html Msg
@@ -6431,7 +6470,14 @@ viewLoadGroupButton model searchModel groups =
 
     else
         Html.button
-            [ HE.onClick (LoadGroupPressed groups)
+            [ HE.custom
+                "click"
+                (Decode.succeed
+                    { message = LoadGroupPressed groups
+                    , stopPropagation = True
+                    , preventDefault = True
+                    }
+                )
             , HA.style "font-size" "1rem"
             ]
             [ Html.text "Load" ]
@@ -7619,9 +7665,9 @@ markdownHtmlRenderer viewModel =
             )
             |> Markdown.Html.withAttribute "value"
         , Markdown.Html.tag "details"
-            (\maybeSummary children ->
+            (\maybeSummary maybeOpen children ->
                 [ Html.details
-                    []
+                    [ HAE.attributeMaybe (\_ -> HA.attribute "open" "") maybeOpen ]
                     (List.append
                         (case maybeSummary of
                             Just summary ->
@@ -7633,11 +7679,17 @@ markdownHtmlRenderer viewModel =
                             Nothing ->
                                 []
                         )
-                        (List.concat children)
+                        [ Html.div
+                            [ HA.class "column"
+                            , HA.class "gap-small"
+                            ]
+                            (List.concat children)
+                        ]
                     )
                 ]
             )
             |> Markdown.Html.withOptionalAttribute "summary"
+            |> Markdown.Html.withOptionalAttribute "open"
         , Markdown.Html.tag "details-summary"
             (\children ->
                 [ Html.summary
@@ -9217,6 +9269,31 @@ css args =
         position: sticky;
     }
 
+    .group-summary {
+        cursor: pointer;
+        display: block;
+        list-style: none;
+    }
+
+    .group-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .group-summary > .title::before {
+        content: "▾";
+        display: inline-block;
+        margin-right: calc(-1 * var(--gap-medium));
+        width: 1em;
+    }
+
+    details:not([open]) > .group-summary > .title::before {
+        content: "▸";
+    }
+
+    .group-summary > .title > :first-child {
+        flex-grow: 1;
+    }
+
     .title {
         align-items: center;
         border-radius: var(--element-border-radius);
@@ -9308,6 +9385,14 @@ css args =
         box-sizing: border-box;
         align-self: center;
         animation: rotation 1s linear infinite;
+    }
+
+    .whats-new > details[open] {
+        margin-bottom: var(--gap-small);
+    }
+
+    .whats-new > details[open] > div {
+        margin-top: var(--gap-small);
     }
 
     @keyframes rotation {
