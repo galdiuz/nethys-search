@@ -223,6 +223,7 @@ def fetch_docs(url):
                     'tradition',
                     'tradition_markdown',
                     'trait',
+                    'trait_group',
                     'trait_markdown',
                     'trigger_markdown',
                     'upgrades',

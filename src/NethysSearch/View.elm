@@ -7202,6 +7202,18 @@ groupDocumentsByField keys field documents =
                             dict
                             document.traitList
 
+                "trait_group" ->
+                    if List.isEmpty document.traitGroups then
+                        insertToListDict "" document dict
+
+                    else
+                        List.foldl
+                            (\traitGroup ->
+                                insertToListDict (String.toLower traitGroup) document
+                            )
+                            dict
+                            document.traitGroups
+
                 "type" ->
                     insertToListDict (String.toLower document.type_) document dict
 

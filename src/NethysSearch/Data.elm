@@ -367,6 +367,7 @@ type alias Document =
     , targets : Maybe String
     , traditionList : List String
     , traditions : Maybe String
+    , traitGroups : List String
     , traitList : List String
     , traits : Maybe String
     , trigger : Maybe String
@@ -1829,6 +1830,7 @@ groupFields =
     , "strike_damage_scale"
     , "tradition"
     , "trait"
+    , "trait_group"
     , "type"
     , "warden_spell_tier"
     , "weapon_category"
@@ -4131,8 +4133,9 @@ documentDecoder =
     Field.attempt "target_markdown" Decode.string <| \targets ->
     Field.attempt "tradition" stringListDecoder <| \traditionList ->
     Field.attempt "tradition_markdown" Decode.string <| \traditions ->
-    Field.attempt "trait_markdown" Decode.string <| \traits ->
     Field.attempt "trait" stringListDecoder <| \traitList ->
+    Field.attempt "trait_group" stringListDecoder <| \traitGroups ->
+    Field.attempt "trait_markdown" Decode.string <| \traits ->
     Field.attempt "trigger_markdown" Decode.string <| \trigger ->
     Field.attempt "usage_markdown" Decode.string <| \usage ->
     Field.attempt "upgrades" Decode.int <| \upgrades ->
@@ -4328,6 +4331,7 @@ documentDecoder =
         , targets = targets
         , traditionList = Maybe.withDefault [] traditionList
         , traditions = traditions
+        , traitGroups = Maybe.withDefault [] traitGroups
         , traitList = Maybe.withDefault [] traitList
         , traits = traits
         , trigger = trigger
